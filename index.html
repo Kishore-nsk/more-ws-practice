@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <input id="name" placeholder="Enter your name" type="text">
+    <button id="connect-button" onclick="onConnect()">Connect</button>
+    <input id="message" type="text" placeholder="Type a message" >
+    <button onclick="onSend()">Send</button>
+    <div id="parent">
+
+    </div>
+    <script>
+        let ws;
+
+        const onConnect = () => {
+            ws = new WebSocket("ws://localhost:9000");
+            const name = document.getElementById("name").value;
+
+            ws.onopen = () => {
+                ws.send(JSON.stringify({"username" : name}));
+                console.log("Connected to websocket server");
+            }
+
+            ws.onerror = error => {
+                console.log(`Error connecting to ws server: ${error}`);
+            }
+
+            ws.onmessage = message => {
+                const paragraph = document.createElement("p");
+                const parentElement = document.getElementById("parent");
+                paragraph.innerText = message.data;
+                parentElement.appendChild(paragraph);
+            }
+
+            const connectButton = document.getElementById("connect-button");
+            connectButton.disabled = true;
+        }
+        
+
+        const onSend = () => {
+            const dataToSend = document.getElementById("message").value;;
+            ws.send(JSON.stringify({message: dataToSend}));
+        }
+    </script>
+</body>
+</html>
